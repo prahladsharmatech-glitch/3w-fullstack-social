@@ -20,13 +20,14 @@ export async function loginRequest({ email, password }) {
   };
 }
 
-export async function signupRequest({ fullName, username, email, password }) {
+export async function signupRequest({ fullName, username, email, password, profileImage = '' }) {
   const payload = {
     name: fullName.trim(),
     fullName: fullName.trim(),
     username: username.trim().replace(/^@+/, '').toLowerCase(),
     email: email.trim().toLowerCase(),
     password,
+    ...(profileImage ? { profileImage: profileImage.trim() } : {}),
   };
 
   let response;

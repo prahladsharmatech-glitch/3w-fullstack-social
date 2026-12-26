@@ -91,12 +91,13 @@ export function AuthProvider({ children }) {
     return normalized;
   }, []);
 
-  const signup = useCallback(async ({ fullName, username, email, password }) => {
+  const signup = useCallback(async ({ fullName, username, email, password, profileImage = '' }) => {
     const { token: nextToken, user: nextUser } = await signupRequest({
       fullName,
       username,
       email,
       password,
+      profileImage,
     });
     if (!nextToken) {
       throw new Error('Account created, but no authentication token was returned.');

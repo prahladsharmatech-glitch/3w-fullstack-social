@@ -2,19 +2,23 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import {
   Alert,
+  Avatar,
   Box,
   Button,
   CircularProgress,
-  IconButton,
-  InputAdornment,
-  TextField,
   Typography,
 } from '@mui/material';
-import WifiIcon from '@mui/icons-material/Wifi';
-import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
-import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
+import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
+import MailOutlineIcon from '@mui/icons-material/MailOutline';
+import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import AuthLayout from '../components/auth/AuthLayout';
+import AuthInput from '../components/auth/AuthInput';
+import PasswordInput from '../components/auth/PasswordInput';
+import PasswordStrength from '../components/auth/PasswordStrength';
 import { useAuth } from '../hooks/useAuth';
 import {
+  isValidHttpUrl,
   validateEmail,
   validateFullName,
   validatePassword,
@@ -31,13 +35,14 @@ export default function Signup() {
     email: '',
     password: '',
     confirmPassword: '',
+    profileImage: '',
   });
-  const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
+  const [success, setSuccess] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  if (isAuthenticated) {
+  if (isAuthenticated && !success) {
     return <Navigate to="/" replace />;
   }
 
@@ -48,8 +53,13 @@ export default function Signup() {
     }
   };
 
+  const showAvatarPreview = Boolean(
+    form.profileImage.trim() && isValidHttpUrl(form.profileImage.trim())
+  );
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setFormError('');
 
     const errors = {
@@ -57,12 +67,15 @@ export default function Signup() {
       username: validateUsername(form.username),
       email: validateEmail(form.email),
       password: validatePassword(form.password, 6),
-      confirmPassword:
-        form.confirmPassword !== form.password
+      confirmPassword: !form.confirmPassword
+        ? 'Please confirm your password.'
+        : form.confirmPassword !== form.password
           ? 'Passwords do not match.'
-          : !form.confirmPassword
-            ? 'Please confirm your password.'
-            : '',
+          : '',
+      profileImage:
+        form.profileImage.trim() && !isValidHttpUrl(form.profileImage.trim())
+          ? 'Enter a valid http(s) image URL.'
+          : '',
     };
 
     setFieldErrors(errors);
@@ -75,8 +88,12 @@ export default function Signup() {
         username: form.username,
         email: form.email,
         password: form.password,
+        profileImage: form.profileImage.trim(),
       });
-      navigate('/', { replace: true });
+      setSuccess(true);
+      setTimeout(() => {
+        navigate('/', { replace: true });
+      }, 360);
     } catch (err) {
       setFormError(err?.message || 'Unable to create account. Please try again.');
     } finally {
@@ -85,193 +102,175 @@ export default function Signup() {
   };
 
   return (
-    <div className="auth-page">
-      <Box className="surface-card auth-card">
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 2.5 }}>
-          <Box
-            sx={{
-              width: 48,
-              height: 48,
-              borderRadius: '14px',
-              bgcolor: 'var(--color-primary-soft)',
-              color: 'var(--color-primary)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              mb: 1.5,
-            }}
-          >
-            <WifiIcon sx={{ fontSize: 28 }} />
-          </Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, letterSpacing: '-0.02em' }}>
-            Create your account
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-            Join the 3W Social community today
-          </Typography>
-        </Box>
+    <AuthLayout>
+      <Box sx={{ mb: 2.5 }}>
+        <Typography variant="h5" sx={{ fontWeight: 800, letterSpacing: '-0.02em' }}>
+          Join the Community!
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.6 }}>
+          Create your account and start sharing your world.
+        </Typography>
+      </Box>
 
-        {formError && (
-          <Alert severity="error" sx={{ mb: 2, borderRadius: '10px' }}>
-            {formError}
-          </Alert>
-        )}
+      {success && (
+        <Alert
+          icon={<CheckCircleOutlineIcon fontSize="inherit" />}
+          severity="success"
+          sx={{ mb: 2, borderRadius: '10px' }}
+        >
+          Account created! Taking you to your feed...
+        </Alert>
+      )}
 
-        <Box component="form" onSubmit={handleSubmit} noValidate>
-          <TextField
-            fullWidth
-            margin="dense"
+      {formError && (
+        <Alert severity="error" sx={{ mb: 2, borderRadius: '10px' }}>
+          {formError}
+        </Alert>
+      )}
+
+      <Box
+        component="form"
+        onSubmit={handleSubmit}
+        noValidate
+        sx={{ display: 'flex', flexDirection: 'column', gap: 1.65 }}
+      >
+        {/* Full Name & Username */}
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+            gap: 1.5,
+          }}
+        >
+          <AuthInput
+            id="signup-fullname"
             label="Full Name"
+            placeholder="Prahlad Sharma"
             autoComplete="name"
+            icon={<PersonOutlineIcon fontSize="small" />}
             value={form.fullName}
             onChange={(e) => updateField('fullName', e.target.value)}
             error={Boolean(fieldErrors.fullName)}
             helperText={fieldErrors.fullName}
-            disabled={submitting}
+            disabled={submitting || success}
           />
-          <TextField
-            fullWidth
-            margin="dense"
+          <AuthInput
+            id="signup-username"
             label="Username"
-            placeholder="e.g. alex_dev"
+            placeholder="alex_dev"
             autoComplete="username"
+            prefix="@"
             value={form.username}
             onChange={(e) => updateField('username', e.target.value)}
             error={Boolean(fieldErrors.username)}
             helperText={fieldErrors.username}
-            disabled={submitting}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Typography color="text.secondary">@</Typography>
-                </InputAdornment>
-              ),
-            }}
+            disabled={submitting || success}
           />
-          <TextField
-            fullWidth
-            margin="dense"
-            label="Email Address"
-            type="email"
-            autoComplete="email"
-            value={form.email}
-            onChange={(e) => updateField('email', e.target.value)}
-            error={Boolean(fieldErrors.email)}
-            helperText={fieldErrors.email}
-            disabled={submitting}
-          />
-          <TextField
-            fullWidth
-            margin="dense"
+        </Box>
+
+        <AuthInput
+          id="signup-email"
+          label="Email Address"
+          type="email"
+          placeholder="Enter your email address"
+          autoComplete="email"
+          icon={<MailOutlineIcon fontSize="small" />}
+          value={form.email}
+          onChange={(e) => updateField('email', e.target.value)}
+          error={Boolean(fieldErrors.email)}
+          helperText={fieldErrors.email}
+          disabled={submitting || success}
+        />
+
+        <Box>
+          <PasswordInput
+            id="signup-password"
             label="Password"
-            type={showPassword ? 'text' : 'password'}
+            placeholder="Minimum 6 characters"
             autoComplete="new-password"
             value={form.password}
             onChange={(e) => updateField('password', e.target.value)}
             error={Boolean(fieldErrors.password)}
             helperText={fieldErrors.password}
-            disabled={submitting}
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    edge="end"
-                    size="small"
-                  >
-                    {showPassword ? (
-                      <VisibilityOffOutlinedIcon fontSize="small" />
-                    ) : (
-                      <VisibilityOutlinedIcon fontSize="small" />
-                    )}
-                  </IconButton>
-                </InputAdornment>
-              ),
-            }}
+            disabled={submitting || success}
           />
-          {/* Live Password Strength Indicator */}
-          {form.password && (() => {
-            const p = form.password;
-            let score = 0;
-            if (p.length >= 6) score += 1;
-            if (p.length >= 10) score += 1;
-            if (/[A-Z]/.test(p) && /[a-z]/.test(p)) score += 1;
-            if (/[0-9]/.test(p) || /[^A-Za-z0-9]/.test(p)) score += 1;
-            const meta = [
-              { label: 'Weak', color: '#DC2626', pct: 25 },
-              { label: 'Fair', color: '#D97706', pct: 50 },
-              { label: 'Good', color: '#0284C7', pct: 75 },
-              { label: 'Strong', color: '#16A34A', pct: 100 },
-            ][Math.max(0, Math.min(3, score - 1))];
-            return (
-              <Box sx={{ mt: 0.75, mb: 0.5 }}>
-                <Box
-                  sx={{
-                    height: 4,
-                    width: '100%',
-                    borderRadius: 99,
-                    bgcolor: 'var(--color-pill-bg)',
-                    overflow: 'hidden',
-                  }}
-                >
-                  <Box
-                    sx={{
-                      height: '100%',
-                      width: `${meta.pct}%`,
-                      bgcolor: meta.color,
-                      transition: 'width 220ms ease, background-color 220ms ease',
-                    }}
-                  />
-                </Box>
-                <Typography
-                  variant="caption"
-                  sx={{ color: meta.color, fontWeight: 600, display: 'block', mt: 0.4 }}
-                >
-                  Password strength: {meta.label}
-                </Typography>
-              </Box>
-            );
-          })()}
-          <TextField
-            fullWidth
-            margin="dense"
-            label="Confirm Password"
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="new-password"
-            value={form.confirmPassword}
-            onChange={(e) => updateField('confirmPassword', e.target.value)}
-            error={Boolean(fieldErrors.confirmPassword)}
-            helperText={fieldErrors.confirmPassword}
-            disabled={submitting}
-          />
-
-          <Button
-            type="submit"
-            fullWidth
-            variant="contained"
-            size="large"
-            disabled={submitting}
-            sx={{ mt: 2.25, py: 1.25, fontSize: '0.95rem' }}
-          >
-            {submitting ? <CircularProgress size={22} color="inherit" /> : 'Sign Up'}
-          </Button>
+          <PasswordStrength password={form.password} />
         </Box>
 
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{ textAlign: 'center', mt: 2.5 }}
-        >
-          Already have an account?{' '}
-          <Link
-            to="/login"
-            style={{ color: 'var(--color-primary)', fontWeight: 600 }}
+        <PasswordInput
+          id="signup-confirm"
+          label="Confirm Password"
+          placeholder="Re-enter your password"
+          autoComplete="new-password"
+          value={form.confirmPassword}
+          onChange={(e) => updateField('confirmPassword', e.target.value)}
+          error={Boolean(fieldErrors.confirmPassword)}
+          helperText={fieldErrors.confirmPassword}
+          disabled={submitting || success}
+        />
+
+        {/* Optional Profile Image URL with live preview */}
+        <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 1.25 }}>
+          <AuthInput
+            id="signup-avatar"
+            label="Profile Image URL (optional)"
+            placeholder="https://example.com/avatar.jpg"
+            icon={<ImageOutlinedIcon fontSize="small" />}
+            value={form.profileImage}
+            onChange={(e) => updateField('profileImage', e.target.value)}
+            error={Boolean(fieldErrors.profileImage)}
+            helperText={fieldErrors.profileImage}
+            disabled={submitting || success}
+            sx={{ flex: 1 }}
+          />
+          <Avatar
+            src={showAvatarPreview ? form.profileImage.trim() : undefined}
+            alt="Avatar preview"
+            sx={{
+              width: 40,
+              height: 40,
+              mb: fieldErrors.profileImage ? 2.75 : 0.25,
+              bgcolor: 'var(--color-primary-soft)',
+              color: 'var(--color-primary)',
+              fontWeight: 700,
+              fontSize: 14,
+              flexShrink: 0,
+            }}
           >
-            Login
-          </Link>
-        </Typography>
+            {(form.fullName || 'U').slice(0, 1).toUpperCase()}
+          </Avatar>
+        </Box>
+
+        <Button
+          type="submit"
+          fullWidth
+          variant="contained"
+          size="large"
+          disabled={submitting || success}
+          className="auth-submit-btn"
+          sx={{ py: 1.3, fontSize: '0.95rem', mt: 0.75 }}
+        >
+          {submitting ? (
+            <CircularProgress size={22} color="inherit" />
+          ) : (
+            'Create My Account →'
+          )}
+        </Button>
       </Box>
-    </div>
+
+      <Typography
+        variant="body2"
+        color="text.secondary"
+        sx={{ textAlign: 'center', mt: 2.5, fontSize: '0.88rem' }}
+      >
+        Already have an account?{' '}
+        <Link
+          to="/login"
+          style={{ color: 'var(--color-primary)', fontWeight: 700 }}
+        >
+          Sign In
+        </Link>
+      </Typography>
+    </AuthLayout>
   );
 }
