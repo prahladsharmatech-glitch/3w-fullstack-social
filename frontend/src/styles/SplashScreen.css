@@ -1,0 +1,300 @@
+/* ============================================================
+   3W Social — Cinematic Launch Splash Screen
+   Pure CSS transform/opacity animations + reduced-motion safety
+   ============================================================ */
+
+.splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: env(safe-area-inset-top, 24px) 24px env(safe-area-inset-bottom, 24px);
+  background:
+    radial-gradient(circle at 50% 38%, rgba(25, 118, 210, 0.14) 0%, rgba(25, 118, 210, 0.04) 38%, transparent 72%),
+    var(--color-bg, #f4f6f8);
+  overflow: hidden;
+  transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+[data-theme='dark'] .splash-overlay {
+  background:
+    radial-gradient(circle at 50% 38%, rgba(25, 118, 210, 0.24) 0%, rgba(21, 101, 192, 0.08) 42%, transparent 74%),
+    #0f172a;
+}
+
+.splash-overlay--exiting {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+/* Scene 1: Soft ambient light reflection */
+.splash-ambient {
+  position: absolute;
+  width: min(560px, 95vw);
+  height: min(560px, 95vw);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(25, 118, 210, 0.16) 0%,
+    rgba(66, 165, 245, 0.06) 45%,
+    transparent 72%
+  );
+  animation: splashAmbientDrift 3.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes splashAmbientDrift {
+  0% {
+    opacity: 0;
+    transform: scale(0.76);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+}
+
+.splash-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  z-index: 2;
+}
+
+/* Scene 2 & 3: Logo Badge + Orbital Ring + Light Sweep */
+.splash-logo-wrap {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.splash-orbit {
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(25, 118, 210, 0.18);
+  border-top-color: rgba(25, 118, 210, 0.72);
+  opacity: 0;
+  animation: splashOrbitIn 1.4s cubic-bezier(0.16, 1, 0.3, 1) 240ms forwards;
+}
+
+@keyframes splashOrbitIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.78) rotate(-80deg);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.7;
+    transform: scale(1) rotate(220deg);
+  }
+}
+
+.splash-logo-card {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  border-radius: 26px;
+  background: linear-gradient(145deg, #1e88e5 0%, #1976d2 55%, #1565c0 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 18px 40px rgba(25, 118, 210, 0.34),
+    0 4px 12px rgba(21, 101, 192, 0.22);
+  overflow: hidden;
+  opacity: 0;
+  animation: splashLogoEnter 680ms cubic-bezier(0.22, 1, 0.36, 1) 80ms forwards;
+}
+
+@keyframes splashLogoEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.72) translateY(12px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.04) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Refined light sweep across logo badge */
+.splash-logo-card::after {
+  content: '';
+  position: absolute;
+  top: -40%;
+  left: -120%;
+  width: 65%;
+  height: 180%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.38) 50%,
+    transparent 100%
+  );
+  transform: rotate(22deg);
+  animation: splashLightSweep 900ms cubic-bezier(0.22, 1, 0.36, 1) 520ms forwards;
+}
+
+@keyframes splashLightSweep {
+  0% {
+    left: -120%;
+  }
+  100% {
+    left: 160%;
+  }
+}
+
+/* Scene 4: Brand Name Reveal */
+.splash-title {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: clamp(1.85rem, 4.5vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--color-text-primary, #1f2937);
+  opacity: 0;
+  animation: splashTextUp 520ms cubic-bezier(0.22, 1, 0.36, 1) 460ms forwards;
+}
+
+/* Scene 5: Tagline Reveal */
+.splash-tagline {
+  margin: 8px 0 0;
+  font-family: var(--font-family);
+  font-size: clamp(0.95rem, 2.4vw, 1.05rem);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--color-text-secondary, #6b7280);
+  opacity: 0;
+  animation: splashTextUp 520ms cubic-bezier(0.22, 1, 0.36, 1) 680ms forwards;
+}
+
+@keyframes splashTextUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Scene 6: Sleek Indeterminate Progress Bar */
+.splash-progress-track {
+  margin-top: 32px;
+  width: 148px;
+  height: 3.5px;
+  border-radius: 9999px;
+  background-color: rgba(25, 118, 210, 0.14);
+  overflow: hidden;
+  opacity: 0;
+  animation: splashFadeIn 320ms ease 820ms forwards;
+}
+
+.splash-progress-bar {
+  width: 48%;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #1976d2 0%, #42a5f5 100%);
+  animation: splashProgressSlide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes splashFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes splashProgressSlide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+/* Subtle Footer Mark */
+.splash-footer {
+  position: fixed;
+  bottom: max(22px, env(safe-area-inset-bottom, 22px));
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--color-text-muted, #9ca3af);
+  opacity: 0;
+  animation: splashFadeIn 400ms ease 900ms forwards;
+}
+
+/* Mobile Sizing */
+@media (max-width: 480px) {
+  .splash-logo-wrap {
+    width: 96px;
+    height: 96px;
+    margin-bottom: 20px;
+  }
+  .splash-logo-card {
+    width: 76px;
+    height: 76px;
+    border-radius: 22px;
+  }
+  .splash-progress-track {
+    width: 128px;
+    margin-top: 26px;
+  }
+}
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .splash-ambient,
+  .splash-orbit,
+  .splash-logo-card,
+  .splash-logo-card::after,
+  .splash-title,
+  .splash-tagline,
+  .splash-progress-track,
+  .splash-progress-bar,
+  .splash-footer {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .splash-overlay {
+    transition: opacity 180ms ease;
+  }
+  .splash-progress-bar {
+    width: 100%;
+  }
+  .splash-logo-card::after {
+    display: none;
+  }
+}
