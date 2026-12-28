@@ -26,3 +26,6 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Fly-over tooling dependencies
+flyover/node_modules/

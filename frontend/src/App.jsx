@@ -10,6 +10,7 @@ import ErrorBoundary from './components/common/ErrorBoundary';
 import Loader from './components/common/Loader';
 import SplashScreen from './components/common/SplashScreen';
 
+const Landing = lazy(() => import('./pages/Landing'));
 const Login = lazy(() => import('./pages/Login'));
 const Signup = lazy(() => import('./pages/Signup'));
 const SocialFeed = lazy(() => import('./pages/SocialFeed'));
@@ -32,6 +33,7 @@ export default function App() {
                   <Suspense fallback={<Loader fullScreen label="Loading 3W Social..." />}>
                     <Routes>
                       {/* Public Routes */}
+                      <Route path="/welcome" element={<Landing />} />
                       <Route path="/login" element={<Login />} />
                       <Route path="/signup" element={<Signup />} />
 
